@@ -41,20 +41,25 @@ const store=MongoStore.create({
 store.on("error",()=>{
     console.log("ERROR IN MONG SESSION STORE",err);
 })
-const sessionOptions={
-    store,
-    secret:process.env.SECRET,
-    resave:false,
-    saveUninitialized:true,
-    cookie:{
-        expires:Date.now()+ 7*24*60*60*1000,
-        maxAge:7*24*60*60*1000,
-        httpOnly:true
-    }
-}
+const sessionOptions = {
+  store,
+  secret: process.env.SECRET,
+  resave: false,
+  saveUninitialized: false,   // ✅ change true -> false
+  cookie: {
+    expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+    httpOnly: true,
+
+    // ✅ Add these two:
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+  },
+};
 
 
 
+app.set("trust proxy", 1);
 app.use(session(sessionOptions));
 app.use(flash());
 app.use(passport.initialize());
@@ -100,6 +105,7 @@ app.use((err,req,res,next)=>{
     res.status(statusCode).render("error.ejs",{err});
 })
 //starting server on port-8080
-app.listen(8080,(req,res)=>{
-    console.log("listening on 8080");
-})
+const port = process.env.PORT || 8080;
+app.listen(port, () => {
+  console.log(`listening on ${port}`);
+});
